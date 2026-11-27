@@ -24,7 +24,7 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work "$WORK" --out "$OUT" --ca
 | 数字不是编的 | 数值必须出现在锚定段落或全文（量级归一） | V07 |
 | 关键要素不缺席 | 统一字段的论文卡片（问题/数据/方法/发现/局限/前提/贡献） | V08 |
 | 知识点可检索、不重复 | term 唯一 + aliases + id 唯一 | V09 |
-| 只写一半就说清楚 | status 与完成度自洽 | V12 |
+| 只写一半就说清楚 | status 与完成度自洽；`next_actions`/`handoff` 给出下一步与接管位置 | V12 |
 
 ## 文件
 
@@ -35,7 +35,7 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work "$WORK" --out "$OUT" --ca
 | `scripts/pdf_outline.py` | 版面内核（字符→行→栏→阅读顺序→结构块，三级后端降级） |
 | `scripts/verify_notes.py` | 13 项机械核验 |
 | `scripts/assemble_result.py` | 按 output_contract 组装 result.json 与工件 |
-| `scripts/selftest.py` | 合成论文全链路 + 8 类缺陷注入（13/13） |
+| `scripts/selftest.py` | 合成论文全链路 + 8 类缺陷注入 + 交接字段断言（15/15） |
 | `scripts/compare_baseline.py` | 同论文同核验器：模板摘要 vs 锚点笔记的形态对照 |
 | `resources/` | 笔记模板、字段字典、章节角色词表、锚点规范 |
 | `examples/` | 示例输入/输出（**均标注为示例**） |
@@ -44,7 +44,7 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work "$WORK" --out "$OUT" --ca
 ## 自测（可复现）
 
 ```bash
-python3 scripts/selftest.py --out /tmp/selftest     # 13/13
+python3 scripts/selftest.py --out /tmp/selftest     # 15/15
 ```
 
 公开论文冒烟（Attention Is All You Need，15 页单栏）：24 节 / 316 段；

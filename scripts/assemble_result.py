@@ -54,6 +54,7 @@ FIELD_MAP = [
     (r"^(figures?|tables?|equations?|captions?|display_?items?)$", "display_items",
      "图表公式清单（带锚点）"),
     (r"^(references?|bibliography)$", "references", "参考文献"),
+    (r"^(handoff|next_?steps?|follow_?up|next_?actions?)$", "handoff", "交接信息（给下一个 agent/人的下一步）"),
     (r"^(change_?log|changelog|revision_?notes)$", "change_log", "变更记录"),
     (r"^(case_?id|id)$", "case_id", "输入标识"),
 ]
@@ -61,7 +62,7 @@ RESERVED_KEYS = {"schema", "case_id", "task", "status", "status_reason", "confid
                  "sources", "output_contract", "contract_mapping", "verification",
                  "uncertainties", "limitations_of_notes", "change_log", "section_notes",
                  "paper_card", "knowledge_points", "anchors", "outline", "display_items",
-                 "references", "answer", "artifacts"}
+                 "references", "answer", "artifacts", "next_actions", "handoff"}
 
 
 def log(msg):
@@ -315,6 +316,41 @@ def main(argv=None):
         "layout": (paper or {}).get("source", {}).get("layout"),
         "task_source": "case.json / task.md" if case else "paper.json",
     }
+    # 把"接下来该做什么 / 谁接手"汇总成可执行清单，而不是散在 uncertainties 里
+    nxt = []
+    for a in (paper or {}).get("next_actions") or []:
+        nxt.append({"source": "parse", "action": str(a)})
+    for a in verification.get("advice") or []:
+        if verification.get("status") != "pass":
+            nxt.append({"source": f"verify:{a.get('check')}", "action": str(a.get("fix"))})
+    for u in notes.get("uncertainties") or []:
+        if u.get("kind") in ("not_reported", "ambiguous", "conflict", "other"):
+            nxt.append({"source": "notes", "action": f"人工确认「{u.get('item')}」：{u.get('detail')}"})
+    if notes.get("status") in ("partial", "failed"):
+        nxt.append({"source": "status", "action": f"状态为 {notes.get('status')}："
+                                                    f"{notes.get('status_reason') or '未写原因'}"})
+    human_review = [h.get("item") for h in verification.get("human_review") or []]
+    if not human_review:
+        human_review = [
+            "概括是否准确、断言强度是否与原文一致（机器只判锚点/引文/数字，不判语义）",
+            "limitations/preconditions 是否确为作者所述，而非笔记作者推测",
+            "中文释义与原文 quote 是否语义等价",
+        ]
+    handoff = {
+        "status": {"success": "complete", "partial": "partial"}.get(notes.get("status") or "", "blocked"),
+        "verification_status": verification.get("status"),
+        "next_suggestion": (next((a["action"] for a in nxt
+                                   if a["source"] in ("parse", "status") or a["source"].startswith("verify")), None)
+                            or ("无阻塞项：可直接把 result.json 交给下游使用；语义准确性按 human_review 抽检")),
+        "next_agent_hint": ("先读 digest.md 了解结构，再按 resources/note_template.json 写 notes.json；"
+                            "锚点只能取自 paper.json；补完就跑 verify_notes.py，不要等全写完"),
+        "for_human": human_review,
+        "takeover": {
+            "reason": (paper or {}).get("status_reason") or notes.get("status_reason") or "",
+            "where": "见 uncertainties 与 verify_report.md 的失败明细",
+            "files": ["paper.json", "verification.json", "verify_report.md", "full.md", "anchors.csv"],
+        },
+    }
     srcmap = {
         "section_notes": notes.get("section_notes"),
         "paper_card": notes.get("paper_card"),
@@ -323,6 +359,8 @@ def main(argv=None):
         "answer": answer,
         "verification": verification,
         "status_block": status_block,
+        "next_actions": nxt,
+        "handoff": handoff,
         "uncertainties": (notes.get("uncertainties") or []) + [
             {"kind": "parse:" + str(u.get("kind")), "item": "解析", "detail": str(u.get("reason") or u)}
             for u in (paper or {}).get("uncertainties") or []],
@@ -363,6 +401,8 @@ def main(argv=None):
         "uncertainties": srcmap["uncertainties"],
         "limitations_of_notes": srcmap["limitations_of_notes"],
         "change_log": srcmap["change_log"],
+        "next_actions": srcmap["next_actions"],
+        "handoff": srcmap["handoff"],
         "section_notes": notes.get("section_notes") or [],
         "paper_card": notes.get("paper_card") or {},
         "knowledge_points": notes.get("knowledge_points") or [],

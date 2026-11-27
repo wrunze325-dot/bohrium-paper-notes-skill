@@ -12,7 +12,7 @@ python3 --version                     # ≥3.9
 python3 -c "import fitz; print('pymupdf', fitz.__version__)" 2>/dev/null \
   || python3 -c "import pdfplumber; print('pdfplumber ok')" 2>/dev/null \
   || echo "没有 PDF 后端：pip install pymupdf"
-python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/selftest   # 期望 13/13
+python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/selftest   # 期望 15/15
 ```
 
 三种 PDF 后端任意一个即可。都没有时 PDF 解析会失败并如实报告（不会编内容）。
@@ -93,6 +93,9 @@ print('status', r['status'], '| verify', v['status'], '| blocking', v['blocking_
 print('contract', {k: x['satisfied'] for k, x in r['contract_mapping'].items()})
 PY
 ```
+
+另看两项交接信息：`next_actions`（可执行清单）与 `handoff`（`status`/`next_suggestion`/`for_human`/`takeover`）。
+失败或部分完成时，`handoff.takeover` 给出"去哪继续、看哪些文件"，不必再从 uncertainties 里翻。
 
 `status` 与 `verification.status` 必须自洽：verify 不是 pass 时，`status` 不应写 `success`
 （核验器 V12 会拦这种虚报）。

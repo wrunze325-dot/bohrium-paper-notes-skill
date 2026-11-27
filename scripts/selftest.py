@@ -248,6 +248,12 @@ def main(argv=None):
            f"rc={a['rc']} satisfied={asum.get('contract_satisfied')}/{len((res or {}).get('contract_mapping') or {})}")
     record("result_has_case_id", bool(res) and res.get("case_id") == "selftest-001",
            f"case_id={(res or {}).get('case_id')}")
+    # v1.1：交接字段必须落盘（next_actions / handoff），而不是埋在 uncertainties 里
+    h = (res or {}).get("handoff") or {}
+    record("result_has_handoff", bool(res) and "next_actions" in res and bool(h) and
+           h.get("status") == "complete" and bool(h.get("next_agent_hint")) and bool(h.get("for_human")),
+           f"handoff_status={h.get('status')} next_actions={len((res or {}).get('next_actions') or [])} "
+           f"for_human={len(h.get('for_human') or [])}")
 
     # 4) 缺陷注入：每个缺陷都必须被对应检查项抓到
     for name, want_check, mutate in DEFECTS:
@@ -274,6 +280,11 @@ def main(argv=None):
     record("honest_failure_without_notes",
            bool(res2) and res2.get("status") == "failed" and not res2.get("section_notes"),
            f"status={(res2 or {}).get('status')}")
+    h2 = (res2 or {}).get("handoff") or {}
+    record("handoff_blocked_when_no_notes",
+           bool(res2) and h2.get("status") == "blocked" and bool(res2.get("next_actions"))
+           and bool((h2.get("takeover") or {}).get("files")),
+           f"handoff_status={h2.get('status')} next_actions={len((res2 or {}).get('next_actions') or [])}")
 
     return finish(base, tests, args)
 

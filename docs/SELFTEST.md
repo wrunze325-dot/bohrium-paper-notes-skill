@@ -16,7 +16,7 @@ python3 scripts/assemble_result.py --work /tmp/work --out /tmp/out
 
 ---
 
-## 1. 确定性自测：13/13 通过（含 8 类缺陷注入）
+## 1. 确定性自测：15/15 通过（含 8 类缺陷注入 + 交接字段断言）
 
 `scripts/selftest.py` 用一篇合成的 7 节小论文（`--out` 目录下自动生成）跑
 parse → notes → verify → assemble，然后往合规笔记里逐个注入缺陷，要求核验器**必须报错**：
@@ -36,8 +36,10 @@ parse → notes → verify → assemble，然后往合规笔记里逐个注入�
 | D7_card_reported_no_anchor | 卡片字段 reported 但清空 anchors | V08 | 抓到 |
 | D8_status_dishonest | 只留 2 节笔记却标 success | V12 | 抓到（fail） |
 | honest_failure_without_notes | 删掉 notes.json 后组装 | status=failed、无编造内容 | 通过 |
+| result_has_handoff | —（v1.1 交接字段） | `next_actions` 非空、`handoff.status=complete`、有 `next_agent_hint`/`for_human` | 通过 |
+| handoff_blocked_when_no_notes | 无笔记时组装 | `handoff.status=blocked` + 可执行清单 + `takeover.files` | 通过 |
 
-机器可读结果：`tests/selftest_report.json`（`passed=13, total=13, ok=true`）。
+机器可读结果：`tests/selftest_report.json`（`passed=15, total=15, ok=true`）。
 
 ---
 

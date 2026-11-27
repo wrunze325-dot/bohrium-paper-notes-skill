@@ -57,9 +57,9 @@ latex 源码（`--text` 指定）。一题多材料时只解析主文档并在 u
 
 | 项 | 值 |
 |---|---|
-| 版本 | 1.0.0 |
+| 版本 | 1.1.0（v1.1：result.json 增加 next_actions / handoff） |
 | 入口 | `scripts/parse_paper.py` → `notes.json` → `scripts/verify_notes.py` → `scripts/assemble_result.py` |
-| 回归测试 | `python3 scripts/selftest.py --out /tmp/selftest`（13 项，含 8 类缺陷注入） |
+| 回归测试 | `python3 scripts/selftest.py --out /tmp/selftest`（15 项，含 8 类缺陷注入 + 交接字段断言） |
 | 已知未修 | 三栏/竖排版式；表格单元格矩阵；公式符号级重建；图表图像内容理解 |
 | 升级建议 | 新增 PDF 后端时改 `pdf_outline.extract_document`；新增合同字段时改 `assemble_result.FIELD_MAP`；
 新增核验项时在 `verify_notes.run()` 追加 `Check(...)` 并同步 docs/QA.md |

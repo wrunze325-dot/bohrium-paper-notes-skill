@@ -41,7 +41,7 @@ scripts/po_formulas.py            公式编号/上下标/希腊字母
 scripts/po_ocr.py                 扫描页 OCR 后端探测（无后端则如实报告）
 scripts/verify_notes.py           入口 3：机械核验 13 项（锚点/引文/数字/覆盖/卡片/知识点/状态）
 scripts/assemble_result.py        入口 4：按 output_contract 组装 result.json + 笔记工件
-scripts/selftest.py               自测：合成论文全链路 + 8 类缺陷注入
+scripts/selftest.py               自测：合成论文全链路 + 8 类缺陷注入 + 交接字段断言（15 项）
 resources/note_template.json      notes.json 骨架（照它填，别自创字段）
 resources/field_dictionary.json   论文卡片字段字典：定义/取值/机器可判什么/常见错误
 resources/section_roles.json      章节角色词表与继承规则
@@ -193,6 +193,7 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work /app/work --out /app/outp
 | 运行状态 | `status`（success/partial/failed）+ `status_reason` + `verification.status` |
 | 不确定性 | `uncertainties[]`（笔记层 + 解析层合并，带 kind/detail） |
 | 变更记录 | `change_log[]`（parse → note → verify → assemble 四步及证据文件名） |
+| 下一步/交接 | `next_actions[]`（可执行清单：解析建议/核验修复/需人工确认）与 `handoff`（状态、给下一个 agent 的提示、需人工复核项、接管位置与文件） |
 | 可继续加工 | `knowledge_points.jsonl`、`paper_card.json`、`anchors.csv`、`full.md` |
 
 ---
@@ -211,6 +212,7 @@ print('anchors', v['metrics'].get('V05.resolution_rate'),
       '| section', v['metrics'].get('V03.all_coverage'))
 print('blocking', v['blocking_failures'], '| major', v['major_failures'])
 print('contract', {k: x['satisfied'] for k, x in r['contract_mapping'].items()})
+print('next', len(r['next_actions']), '| handoff', r['handoff']['status'], '|', r['handoff']['next_suggestion'][:60])
 PY
 ```
 
@@ -309,8 +311,8 @@ python3 /skills/weekly-skill/scripts/assemble_result.py --work /tmp/work --out /
 
 ## 11. 版本与维护
 
-- 版本：`1.0.0`（见 `SKILL.md` 顶部 `name/description`；`docs/LIMITS.md` 记录依赖与适用范围）
+- 版本：`1.1.0`（v1.1 起 `result.json` 增加 `next_actions` 与 `handoff`，把"下一步/谁接管"从 `uncertainties` 提为显式字段）
 - 依赖：Python ≥3.9；PDF 后端按优先级 `pymupdf` → `pdfplumber` → `pypdf`（装一个即可，
   三者都没有时 PDF 解析失败会如实报告）；OCR 可选（tesseract 或 pymupdf-ocr）
 - 无网络依赖、无外部服务、无模型 API 调用（模型由调用它的 Agent 提供）
-- 回归测试：`python3 scripts/selftest.py --out /tmp/selftest`（13 项，含 8 类缺陷注入）
+- 回归测试：`python3 scripts/selftest.py --out /tmp/selftest`（15 项，含 8 类缺陷注入 + 交接字段断言）
