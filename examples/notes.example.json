@@ -1,0 +1,245 @@
+{
+ "_example_note": "示例（取自公开论文 Attention Is All You Need 的自测运行，仅演示字段形状；不是赛题案例结果）",
+ "schema": "paper-notes/notes/v1",
+ "case_id": "example-001",
+ "doc": {
+  "title": "Attention Is All You Need",
+  "paper_type": "empirical",
+  "language": "en",
+  "notes_language": "zh",
+  "one_sentence": "提出只由注意力构成的 Transformer，在 WMT2014 翻译任务上以更低训练成本超过此前模型。"
+ },
+ "section_notes": [
+  {
+   "sid": "S1",
+   "title": "Abstract",
+   "role": "abstract",
+   "purpose": "在摘要中给出问题背景、提出的架构与两任务上的主要量化结果。",
+   "method": "以两个 WMT 2014 翻译任务作为实验载体。",
+   "results": "英德 28.4 BLEU；英法单模型 41.8 BLEU，训练 3.5 天 / 8 GPU。",
+   "points": [
+    "既有最好模型仍依赖循环或卷积，并用注意力连接编码器与解码器。",
+    "Transformer 完全去掉循环与卷积，只保留注意力。",
+    "质量更优且更可并行，训练时间显著减少。"
+   ],
+   "claims": [
+    {
+     "id": "C1",
+     "text": "提出仅由注意力机制构成、不使用循环或卷积的 Transformer 架构。",
+     "type": "method",
+     "anchors": [
+      "p022"
+     ],
+     "quote": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely."
+    },
+    {
+     "id": "C2",
+     "text": "在 WMT 2014 英德任务上达到 28.4 BLEU。",
+     "type": "finding",
+     "anchors": [
+      "p022"
+     ],
+     "quote": "Our model achieves 28.4 BLEU on the WMT 2014",
+     "numbers": [
+      "28.4"
+     ]
+    }
+   ],
+   "anchors": [
+    "p022"
+   ],
+   "uncertainty": null
+  },
+  {
+   "sid": "S2",
+   "title": "1 Introduction",
+   "role": "intro",
+   "purpose": "说明循环模型难以并行是当前瓶颈，从而论证放弃循环、改用注意力的动机。",
+   "method": "以 RNN/LSTM/GRU 的顺序计算约束为出发点做论证。",
+   "results": "提出 Transformer 作为替代架构，并列出其避免循环的理由。",
+   "points": [
+    "RNN 家族是序列建模与转导的既定方法。",
+    "RNN 沿符号位置串行计算，限制训练样本内并行。",
+    "注意力机制已能跨距离建模依赖，成为各类模型的一部分。"
+   ],
+   "claims": [
+    {
+     "id": "C1",
+     "text": "循环网络按符号位置串行计算，因此限制了训练时的样本内并行。",
+     "type": "background",
+     "anchors": [
+      "p035"
+     ],
+     "quote": "Recurrent models typically factor computation along the symbol positions of the input and output sequences"
+    },
+    {
+     "id": "C2",
+     "text": "本文提出的 Transformer 取消循环，完全依靠注意力提取全局依赖。",
+     "type": "method",
+     "anchors": [
+      "p037"
+     ],
+     "quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism"
+    }
+   ],
+   "anchors": [
+    "p034",
+    "p035",
+    "p037"
+   ],
+   "uncertainty": null
+  }
+ ],
+ "paper_card": {
+  "research_question": {
+   "value": "能否完全去掉循环与卷积、只用注意力完成序列转导，并在翻译质量与训练成本上优于 RNN/CNN 方案？",
+   "status": "reported",
+   "anchors": [
+    "p037"
+   ],
+   "quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism"
+  },
+  "data": {
+   "value": "WMT 2014 英德约 450 万句对（共享 37000 BPE 词表）；WMT 2014 英法 3600 万句（32000 word-piece）；句法分析用 Penn Treebank WSJ 约 4 万句。",
+   "status": "reported",
+   "anchors": [
+    "p133",
+    "p249"
+   ],
+   "quote": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs",
+   "numbers": [
+    "4.5",
+    "37000",
+    "32000"
+   ]
+  },
+  "main_findings": [
+   {
+    "value": "英德翻译上 big 模型达到 28.4 BLEU，刷新 SOTA，超过此前最好模型（含集成）2.0 BLEU 以上。",
+    "status": "reported",
+    "anchors": [
+     "p146"
+    ],
+    "quote": "establishing a new state-of-the-art BLEU score of 28.4",
+    "numbers": [
+     "28.4",
+     "2.0"
+    ]
+   }
+  ],
+  "limitations": [
+   {
+    "value": "",
+    "status": "not_reported",
+    "why": "全文没有单列的 Limitations 章节；作者只在正文中零散给出适用范围（如大 d_k 时加性注意力更优、句法分析耗时更长等），未做系统局限陈述。",
+    "checked_anchors": [
+     "p066",
+     "p250",
+     "p262"
+    ]
+   }
+  ],
+  "preconditions": [
+   {
+    "value": "训练使用单机 8 张 NVIDIA P100 GPU；base 10 万步约 12 小时，big 30 万步约 3.5 天。",
+    "status": "reported",
+    "anchors": [
+     "p134"
+    ],
+    "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs",
+    "numbers": [
+     "8",
+     "100000",
+     "12",
+     "300000",
+     "3.5"
+    ]
+   }
+  ],
+  "contributions": [
+   {
+    "value": "提出 Transformer：第一个完全依赖注意力、不含循环与卷积的序列转导架构。",
+    "status": "reported",
+    "anchors": [
+     "p260"
+    ],
+    "quote": "the first sequence transduction model based entirely on attention"
+   }
+  ],
+  "not_reported": [
+   {
+    "field": "dedicated_limitations_section",
+    "why": "没有单列 Limitations 章节；局限只散见于正文与后续工作展望。",
+    "checked_anchors": [
+     "p260",
+     "p261",
+     "p262"
+    ]
+   }
+  ]
+ },
+ "knowledge_points": [
+  {
+   "id": "K1",
+   "type": "concept",
+   "term": "Transformer",
+   "aliases": [
+    "the Transformer"
+   ],
+   "definition": "完全基于注意力机制、不含循环与卷积的编码器-解码器序列转导架构。",
+   "anchors": [
+    "p022",
+    "p260"
+   ],
+   "quote": "the first sequence transduction model based entirely on attention",
+   "related": [
+    "K2",
+    "K4",
+    "K6"
+   ]
+  },
+  {
+   "id": "K2",
+   "type": "method",
+   "term": "self-attention",
+   "aliases": [
+    "intra-attention",
+    "自注意力"
+   ],
+   "definition": "在同一序列内部把不同位置相互关联、以计算该序列表示的注意力机制。",
+   "anchors": [
+    "p039"
+   ],
+   "quote": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence",
+   "related": [
+    "K1",
+    "K3",
+    "K4"
+   ]
+  }
+ ],
+ "limitations_of_notes": [
+  "示例截取，仅保留前 2 节 / 4 个知识点；完整版见自测运行产物"
+ ],
+ "uncertainties": [
+  {
+   "kind": "conflict",
+   "item": "英法 BLEU：摘要 41.8 vs 6.1 节 41.0",
+   "detail": "两处数值不同，可能分别对应是否做 checkpoint 平均或不同测试集口径；笔记分别按出处记录（p022 / p147），未合并为单一数值。"
+  },
+  {
+   "kind": "not_reported",
+   "item": "推理时延/吞吐",
+   "detail": "论文报告训练 FLOPs 估算与 BLEU，但没有推理时延实测值，因此未写入卡片。"
+  }
+ ],
+ "contract_notes": {
+  "section_notes": "由 section_notes 提供，按原文 S1-S24 顺序，每条带 sid/页码/锚点",
+  "paper_card": "由 paper_card 提供，7 个必填字段均给 status 与锚点",
+  "knowledge_points": "由 knowledge_points 提供（16 条，含 aliases 与 related）",
+  "anchors": "由 assemble_result.py 生成的 anchors 索引提供（每条锚点含页码、原文摘录、被谁引用）",
+  "answer": "由 assemble_result.py 的 build_answer 按章节顺序拼装"
+ },
+ "status": "partial",
+ "status_reason": "示例文件为截取版，故标注 partial"
+}

@@ -1,0 +1,14 @@
+{
+ "case_id": "example-001",
+ "language": "en",
+ "task": "把这篇论文做成结构化笔记：按章节总结，并给出论文卡片与知识点，每条关键内容可回到原文位置。",
+ "output_contract": {
+  "fields": [
+   "section_notes",
+   "paper_card",
+   "knowledge_points",
+   "anchors",
+   "answer"
+  ]
+ }
+}

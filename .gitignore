@@ -1,0 +1,4 @@
+GITHUB_URL.txt
+scripts/__pycache__/
+__pycache__/
+*.pyc

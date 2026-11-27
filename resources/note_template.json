@@ -1,0 +1,119 @@
+{
+  "schema": "paper-notes/notes/v1",
+  "case_id": "<复制 /input/case.json 的 case_id，不要改写>",
+  "doc": {
+    "title": "<论文标题，用 paper.json 的 meta.title>",
+    "paper_type": "<empirical | methods | review | theory | dataset | other>",
+    "language": "<原文语言，如 en / zh>",
+    "notes_language": "<笔记语言，如 zh / en>",
+    "one_sentence": "<一句话：这篇论文做了什么 + 得到什么，≤60 字，不含未出现的数字>"
+  },
+  "section_notes": [
+    {
+      "sid": "S2",
+      "title": "<与 paper.json 该节 title 完全一致，如 1 Introduction>",
+      "role": "<intro | method | result | discussion | conclusion | abstract | related | other>",
+      "purpose": "<本节要解决/说明什么，1-2 句；必须来自本节内容>",
+      "method": "<本节采用的方法/材料/设置；没有就空字符串并在 points 说明>",
+      "results": "<本节给出的结果/结论；没有就空字符串>",
+      "points": [
+        "<要点，2-6 条，每条一句话，尽量带具体对象/条件>"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "text": "<可复核的论断：谁在什么条件下得到了什么>",
+          "type": "finding",
+          "anchors": ["p012", "p013"],
+          "quote": "<锚定段落中的原文连续片段，≥12 字符；中文笔记也保留原文英文 quote>",
+          "numbers": ["28.4"]
+        }
+      ],
+      "anchors": ["p012", "p013"],
+      "uncertainty": "<本节读不准/缺失的地方；没有写 null>"
+    }
+  ],
+  "paper_card": {
+    "research_question": {
+      "value": "<作者要回答的问题，尽量用原文的措辞>",
+      "status": "reported",
+      "anchors": ["p005"],
+      "quote": "<原文片段>"
+    },
+    "data": {
+      "value": "<数据集/样本/材料，含规模与来源>",
+      "status": "reported",
+      "anchors": ["p020"],
+      "quote": "<原文片段>",
+      "numbers": ["4.5"]
+    },
+    "method": {
+      "value": "<方法/模型/实验设计的要点，含关键条件>",
+      "status": "reported",
+      "anchors": ["p030"],
+      "quote": "<原文片段>"
+    },
+    "main_findings": [
+      {
+        "value": "<主要发现 1：对象 + 指标 + 数值/方向>",
+        "status": "reported",
+        "anchors": ["p070"],
+        "quote": "<原文片段>",
+        "numbers": ["28.4"]
+      }
+    ],
+    "limitations": [
+      {
+        "value": "<作者承认的局限；作者没写就 not_reported>",
+        "status": "reported",
+        "anchors": ["p100"],
+        "quote": "<原文片段>"
+      }
+    ],
+    "preconditions": [
+      {
+        "value": "<让结论成立的前提条件（数据/任务/硬件/假设）>",
+        "status": "reported",
+        "anchors": ["p045"],
+        "quote": "<原文片段>"
+      }
+    ],
+    "contributions": [
+      {
+        "value": "<作者声明的贡献>",
+        "status": "reported",
+        "anchors": ["p006"],
+        "quote": "<原文片段>"
+      }
+    ],
+    "not_reported": [
+      {"field": "<字段名，如 sample_size / code_release>", "why": "<原文哪里没有报告；可给锚点说明找过>",
+       "checked_anchors": ["p001"]}
+    ]
+  },
+  "knowledge_points": [
+    {
+      "id": "K1",
+      "type": "<concept | variable | method | metric | finding | assumption | term | dataset>",
+      "term": "<术语/概念/变量/指标的标准写法>",
+      "aliases": ["<原文别名/缩写/同义表述>"],
+      "definition": "<一句话定义，来自原文语境，不含猜测>",
+      "anchors": ["p015"],
+      "quote": "<原文片段>",
+      "related": ["K2"],
+      "numbers": []
+    }
+  ],
+  "limitations_of_notes": [
+    "<这份笔记自身的局限：哪些章节没细读、哪些图表没解析、哪些字段只能人工确认>"
+  ],
+  "uncertainties": [
+    {"kind": "<not_reported | ambiguous | conflict | parse | other>", "item": "<哪一项>",
+     "detail": "<为什么不确定；给锚点>"}
+  ],
+  "contract_notes": {
+    "<case.json 里的 output_contract 字段名>": "<该字段由 notes 的哪个部分满足；无法满足就写原因>"
+  },
+  "status": "success",
+  "status_reason": "<success 写空字符串；partial/failed 写清楚缺什么、为什么>"
+}

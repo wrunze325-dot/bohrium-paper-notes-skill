@@ -1,0 +1,266 @@
+{
+ "_example_note": "示例（截取自自测运行的 result.json，仅演示结构与字段；不是赛题案例结果）",
+ "schema": "paper-notes/result/v1",
+ "case_id": "example-001",
+ "task": "# demo task\nProduce structured notes for the provided paper.\n",
+ "status": "success",
+ "status_reason": "",
+ "confidence": {
+  "overall": 1.0,
+  "notes_verified": false,
+  "parse_backend": "pymupdf",
+  "method": "锚点解析率与引文保真率的均值；不是模型自评"
+ },
+ "sources": {
+  "input_files": [
+   "E:\\比赛专用\\work\\in1\\paper.pdf"
+  ],
+  "primary": "E:\\比赛专用\\work\\in1\\paper.pdf",
+  "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+  "pages": 15,
+  "backend": "pymupdf",
+  "layout": {
+   "columns": 1,
+   "columns_by_page": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "gutters": [],
+   "body_font_size": 10.0,
+   "page_size": [
+    612.0,
+    792.0
+   ]
+  },
+  "task_source": "case.json / task.md"
+ },
+ "output_contract": {
+  "fields": [
+   "section_notes",
+   "paper_card",
+   "knowledge_points",
+   "anchors",
+   "answer"
+  ]
+ },
+ "contract_mapping": {
+  "section_notes": {
+   "source": "section_notes",
+   "meaning": "按论文原章节顺序的章节笔记",
+   "satisfied": true,
+   "evidence": "notes.json 对应块；锚点见 anchors"
+  },
+  "paper_card": {
+   "source": "paper_card",
+   "meaning": "统一字段的论文卡片（问题/数据/方法/发现/局限/前提/贡献）",
+   "satisfied": true,
+   "evidence": "notes.json 对应块；锚点见 anchors"
+  },
+  "knowledge_points": {
+   "source": "knowledge_points",
+   "meaning": "可检索知识点清单",
+   "satisfied": true,
+   "evidence": "notes.json 对应块；锚点见 anchors"
+  }
+ },
+ "verification": {
+  "status": "partial",
+  "blocking_failures": [],
+  "major_failures": [],
+  "metrics": {
+   "V05.resolution_rate": 1.0,
+   "V06.fidelity_rate": 1.0,
+   "V07.fidelity_rate": 0.9813,
+   "V03.all_coverage": 1.0
+  }
+ },
+ "section_notes": [
+  {
+   "sid": "S1",
+   "title": "Abstract",
+   "role": "abstract",
+   "purpose": "在摘要中给出问题背景、提出的架构与两任务上的主要量化结果。",
+   "method": "以两个 WMT 2014 翻译任务作为实验载体。",
+   "results": "英德 28.4 BLEU；英法单模型 41.8 BLEU，训练 3.5 天 / 8 GPU。",
+   "points": [
+    "既有最好模型仍依赖循环或卷积，并用注意力连接编码器与解码器。",
+    "Transformer 完全去掉循环与卷积，只保留注意力。",
+    "质量更优且更可并行，训练时间显著减少。"
+   ],
+   "claims": [
+    {
+     "id": "C1",
+     "text": "提出仅由注意力机制构成、不使用循环或卷积的 Transformer 架构。",
+     "type": "method",
+     "anchors": [
+      "p022"
+     ],
+     "quote": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely."
+    },
+    {
+     "id": "C2",
+     "text": "在 WMT 2014 英德任务上达到 28.4 BLEU。",
+     "type": "finding",
+     "anchors": [
+      "p022"
+     ],
+     "quote": "Our model achieves 28.4 BLEU on the WMT 2014",
+     "numbers": [
+      "28.4"
+     ]
+    }
+   ],
+   "anchors": [
+    "p022"
+   ],
+   "uncertainty": null
+  }
+ ],
+ "paper_card": {
+  "research_question": {
+   "value": "能否完全去掉循环与卷积、只用注意力完成序列转导，并在翻译质量与训练成本上优于 RNN/CNN 方案？",
+   "status": "reported",
+   "anchors": [
+    "p037"
+   ],
+   "quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism"
+  }
+ },
+ "knowledge_points": [
+  {
+   "id": "K1",
+   "type": "concept",
+   "term": "Transformer",
+   "aliases": [
+    "the Transformer"
+   ],
+   "definition": "完全基于注意力机制、不含循环与卷积的编码器-解码器序列转导架构。",
+   "anchors": [
+    "p022",
+    "p260"
+   ],
+   "quote": "the first sequence transduction model based entirely on attention",
+   "related": [
+    "K2",
+    "K4",
+    "K6"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "anchor": "e1",
+   "kind": "equation",
+   "page": 4,
+   "sid": "S7",
+   "resolved": true,
+   "excerpt": "√",
+   "used_by": [
+    "section:S7"
+   ]
+  },
+  {
+   "anchor": "f1",
+   "kind": "figure",
+   "page": 3,
+   "sid": "S4",
+   "resolved": true,
+   "excerpt": "Figure 1: The Transformer - model architecture.",
+   "used_by": [
+    "section:S4"
+   ]
+  },
+  {
+   "anchor": "p022",
+   "kind": "body",
+   "page": 1,
+   "sid": "S1",
+   "resolved": true,
+   "excerpt": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best perfor",
+   "used_by": [
+    "section:S1",
+    "claim:C1",
+    "claim:C2",
+    "kp:K1"
+   ]
+  }
+ ],
+ "outline": [
+  {
+   "sid": "S1",
+   "title": "Abstract",
+   "level": 1,
+   "role": "abstract",
+   "page_start": 1,
+   "page_end": 1,
+   "n_paras": 12,
+   "notes_covered": true
+  },
+  {
+   "sid": "S2",
+   "title": "1 Introduction",
+   "level": 1,
+   "role": "intro",
+   "page_start": 2,
+   "page_end": 2,
+   "n_paras": 4,
+   "notes_covered": true
+  },
+  {
+   "sid": "S3",
+   "title": "2 Background",
+   "level": 1,
+   "role": "related",
+   "page_start": 2,
+   "page_end": 2,
+   "n_paras": 3,
+   "notes_covered": true
+  }
+ ],
+ "uncertainties": [
+  {
+   "kind": "conflict",
+   "item": "英法 BLEU：摘要 41.8 vs 6.1 节 41.0",
+   "detail": "两处数值不同，可能分别对应是否做 checkpoint 平均或不同测试集口径；笔记分别按出处记录（p022 / p147），未合并为单一数值。"
+  }
+ ],
+ "limitations_of_notes": [
+  "数学公式在 PDF 中被拆成多个文本块，公式本体只按页码与 e1 锚定，未逐符号重建。"
+ ],
+ "change_log": [
+  {
+   "step": "parse",
+   "what": "版面解析 → 章节树/段落单元/图表公式/参考文献",
+   "evidence": "paper.json, digest.md, full.md"
+  },
+  {
+   "step": "note",
+   "what": "按章节写结构化笔记与论文卡片、知识点",
+   "evidence": "notes.json"
+  },
+  {
+   "step": "verify",
+   "what": "机械核验锚点/引文/数字/覆盖/字段",
+   "evidence": "verification.json, verify_report.md"
+  },
+  {
+   "step": "assemble",
+   "what": "按 output_contract 组装 result.json 与可复用工件",
+   "evidence": "result.json, result.md, knowledge_points.jsonl"
+  }
+ ],
+ "answer": "# Attention Is All You Need\n\n**一句话**：提出只由注意力构成的 Transformer，在 WMT2014 翻译任务上以更低训练成本超过此前模型。\n\n- 原文：paper.pdf · 15 页 · 解析后端 pymupdf · sha256 `bdfaa68d8984f0dc…`\n- 结构：24 节 / 316 个段落单元 / 图 5 · 表 4 · 公式 23 · 参考文献 40\n- 核验：partial（详见 verification.json）\n\n## 论文卡片（速览）\n\n| 字段 | 内容 | 出处 |\n|-|-|-|\n| research_question | 能否完全去掉循环与卷积、只用注意力完成序列转导，并在翻译质量与训练成本上优于 RNN/CNN 方案？（reported） | p037 |\n| data | WMT 2014 英德约 450 万句对（共享 37000 BPE 词表）；WMT 2014 英法 3600 万句（32000 word-piece）；句法分析用 Penn Treebank WSJ 约 4 万句。（reported） | p133, p249 |\n| method | 编码器-解码器各 6 层堆叠；每层含多头自注意力（h=8，d_k=d_v=64）与逐位置 FFN（d_ff=2048）；子层外接残差与层归一化；解码器掩码自注意力；正弦位置编码；d_model=512。（reported） | p045, p083, p090, p114 |\n| main_findings[1] | 英德翻译上 big 模型达到 28.4 BLEU，刷新 SOTA，超过此前最好模型（含集成）2.0 BLEU 以上。（reported） | p146 |\n| main_findings[2] | 英法翻译上 big 模型达到 41.0 BLEU，训练成本不到此前 SOTA 的四分之一。（reported） | p147 |\n| main_findings[3] | base 模型在英德上即超过所有已发表模型与集成，训练\n\n…（示例截断）"
+}

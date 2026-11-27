@@ -1,0 +1,103 @@
+{
+  "schema": "paper-notes/field-dictionary/v1",
+  "note": "论文卡片字段字典。所有文字字段都必须能指回 anchors；机器只判'有没有锚点/引文是否原文子串/数字是否在出处'，不判语义是否准确。",
+  "status_values": {
+    "reported": "论文明确报告了该字段：必须有 value、anchors，建议带 quote",
+    "partial": "论文只报告了一部分 / 只能从多段拼出：value 写清拼了哪些部分",
+    "not_reported": "论文没有报告：必须写 why（说明找过哪里，建议给 checked_anchors）；不允许把推测写进来"
+  },
+  "fields": [
+    {
+      "name": "research_question",
+      "zh": "研究问题",
+      "definition": "作者要回答的核心问题，尽量用原文措辞，不要扩写成'本文研究X'这类空话",
+      "accepts": "string（value）",
+      "machine_check": "有 value；reported 时 anchors 非空且引文为原文子串",
+      "common_failure": "写成'本文提出了一种方法'——那是贡献不是问题"
+    },
+    {
+      "name": "data",
+      "zh": "数据",
+      "definition": "数据集/样本/材料：来源、规模、划分、语言/领域；数字写原文口径（4.5 million 可写 450万，核验器按数值归一）",
+      "accepts": "string（value）+ numbers[]",
+      "machine_check": "numbers 中每个数值必须出现在锚定段落或原文",
+      "common_failure": "把'我们用了公开数据'当数据字段——缺规模与来源"
+    },
+    {
+      "name": "method",
+      "zh": "方法",
+      "definition": "方法/模型/实验设计的要点，含让结论成立的关键条件（层数、超参、评测协议）",
+      "accepts": "string（value）",
+      "machine_check": "reported 时必须有 anchors",
+      "common_failure": "只写方法名不写条件，导致结论无法判断适用范围"
+    },
+    {
+      "name": "main_findings",
+      "zh": "主要发现",
+      "definition": "列表；每条写'对象 + 指标 + 数值/方向'，至少 2 条；数值必须来自原文",
+      "accepts": "array[{value, status, anchors, quote, numbers}]",
+      "machine_check": "≥2 条；每条 reported 时有 anchors；numbers 可回溯",
+      "common_failure": "把作者的主张写成'显著提升'却不给指标与数值"
+    },
+    {
+      "name": "limitations",
+      "zh": "局限",
+      "definition": "作者自己承认的局限。作者没写就 not_reported + why；不要替作者编局限，也不要把审稿人视角写进来",
+      "accepts": "array[{value|why, status, anchors}]",
+      "machine_check": "有值或 not_reported 有 why",
+      "common_failure": "把自己的评价（'样本太少'）写成作者局限"
+    },
+    {
+      "name": "preconditions",
+      "zh": "前提条件",
+      "definition": "让结论成立的前提：数据规模、任务设定、硬件、训练预算、分布假设等；这是本 Skill 相对通用摘要最容易丢的一块",
+      "accepts": "array[{value, status, anchors, numbers?}]",
+      "machine_check": "reported 时必须有 anchors",
+      "common_failure": "只抄结论不抄条件，读者无法判断能否迁移"
+    },
+    {
+      "name": "contributions",
+      "zh": "贡献",
+      "definition": "作者声明的贡献，逐条列；与 research_question 区分开",
+      "accepts": "array[{value, status, anchors}]",
+      "machine_check": "reported 时必须有 anchors",
+      "common_failure": "贡献与发现重复"
+    },
+    {
+      "name": "not_reported",
+      "zh": "未报告清单",
+      "definition": "论文确实没给的字段（如代码仓库、推理时延、单列局限章节），写 why 并建议给 checked_anchors 说明找过哪里",
+      "accepts": "array[{field, why, checked_anchors}]",
+      "machine_check": "结构化存在即可；why 不能为空",
+      "common_failure": "把'没找到'直接省略——读者无法区分没报告与漏抄"
+    }
+  ],
+  "knowledge_point_fields": {
+    "id": "唯一标识 K1…",
+    "type": "concept | variable | method | metric | finding | assumption | term | dataset",
+    "term": "标准写法；同一概念全篇用同一 term",
+    "aliases": "原文别名/缩写/同义表述（可空）；不得与其它 term 冲突",
+    "definition": "一句话定义，来自原文语境",
+    "anchors": "至少 1 个可解析锚点",
+    "quote": "原文片段（建议 ≥12 字符）",
+    "related": "相关知识点 id（可空）",
+    "numbers": "与该概念绑定的关键数值（可空）"
+  },
+  "machine_vs_human": {
+    "machine_decidable": [
+      "锚点是否存在于解析结果",
+      "quote 是否为锚定段落的原文子串（exact/loose）",
+      "数字是否出现在锚定段落或全文",
+      "章节是否覆盖、顺序是否与原文一致",
+      "卡片字段是否齐备、status 是否合法",
+      "知识点 term/id 是否重复、别名是否冲突"
+    ],
+    "human_required": [
+      "purpose/points 是否准确概括了该节",
+      "claim 的断言强度是否与原文一致（有没有偷偷加强/削弱）",
+      "limitations/preconditions 是否确为作者所述",
+      "中文释义与原文是否语义等价",
+      "知识点之间的关系是否合理"
+    ]
+  }
+}

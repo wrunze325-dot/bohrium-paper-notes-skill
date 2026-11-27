@@ -1,0 +1,74 @@
+{
+ "schema": "paper-notes/selftest/v1",
+ "tests": [
+  {
+   "test": "parse_runs",
+   "ok": true,
+   "detail": "rc=0 summary={'status': 'ok', 'case_id': 'selftest-001', 'title': 'paper', 'pages': 1, 'backend': 'text', 'sections': 7, 'paragraphs': 7, 'figures': 0, 'tables': 0, 'equations': 0, 'references': 0, 'digest_chars': 3006, 'full_chars': 1938, 'core_roles_missing': [], 'uncertainties': 1, 'seconds': 0.01}"
+  },
+  {
+   "test": "good_notes_pass",
+   "ok": true,
+   "detail": "verification=pass"
+  },
+  {
+   "test": "assemble_contract",
+   "ok": true,
+   "detail": "rc=0 satisfied=5/5"
+  },
+  {
+   "test": "result_has_case_id",
+   "ok": true,
+   "detail": "case_id=selftest-001"
+  },
+  {
+   "test": "D1_anchor_not_exist",
+   "ok": true,
+   "detail": "status=fail failed=['V05', 'V06', 'V09', 'V12']"
+  },
+  {
+   "test": "D2_quote_fabricated",
+   "ok": true,
+   "detail": "status=fail failed=['V06', 'V09']"
+  },
+  {
+   "test": "D3_number_wrong",
+   "ok": true,
+   "detail": "status=partial failed=['V07', 'V09']"
+  },
+  {
+   "test": "D4_section_missing",
+   "ok": true,
+   "detail": "status=fail failed=['V03', 'V09', 'V12']"
+  },
+  {
+   "test": "D5_duplicate_term",
+   "ok": true,
+   "detail": "status=partial failed=['V09']"
+  },
+  {
+   "test": "D6_claim_without_anchor",
+   "ok": true,
+   "detail": "status=fail failed=['V11', 'V09']"
+  },
+  {
+   "test": "D7_card_reported_no_anchor",
+   "ok": true,
+   "detail": "status=fail failed=['V06', 'V08', 'V09']"
+  },
+  {
+   "test": "D8_status_dishonest",
+   "ok": true,
+   "detail": "status=fail failed=['V03', 'V09', 'V12']"
+  },
+  {
+   "test": "honest_failure_without_notes",
+   "ok": true,
+   "detail": "status=failed"
+  }
+ ],
+ "passed": 13,
+ "total": 13,
+ "ok": true,
+ "note": "自测使用合成论文与自动生成的合规笔记，不代表任何真实评测案例的结果"
+}

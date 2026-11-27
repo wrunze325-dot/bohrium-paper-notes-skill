@@ -1,0 +1,107 @@
+{
+  "schema": "paper-notes/section-roles/v1",
+  "note": "章节角色是启发式，只用于决定'这一节该写什么'和核验时的核心覆盖判断；笔记的骨架始终以论文实际章节为准，不强制套用标准章节名。",
+  "roles": [
+    {
+      "role": "abstract",
+      "zh": "摘要",
+      "match": ["abstract", "summary", "摘要"],
+      "should_contain": ["问题背景", "提出的方法", "主要量化结果"],
+      "must_not": ["把摘要抄成全文摘要"],
+      "verifier": "V03 核心覆盖"
+    },
+    {
+      "role": "intro",
+      "zh": "引言",
+      "match": ["introduction", "intro", "引言", "前言", "绪论"],
+      "should_contain": ["问题是什么", "既有做法的缺口", "本文要做的事"],
+      "must_not": ["与 related work 混成一段"],
+      "verifier": "V03 / V10"
+    },
+    {
+      "role": "related",
+      "zh": "相关工作",
+      "match": ["related work", "background", "literature review", "prior work", "相关工作", "背景"],
+      "should_contain": ["本文相对既有工作的位置"],
+      "must_not": ["逐条罗列文献而不说明差别"],
+      "verifier": "V03"
+    },
+    {
+      "role": "method",
+      "zh": "方法",
+      "match": ["method", "approach", "model", "architecture", "materials and methods",
+                "experimental setup", "proposed", "framework", "residual learning",
+                "network architectures", "implementation", "方法", "模型", "实验设计"],
+      "should_contain": ["结构/流程的可核对细节", "关键超参或条件", "每步输入输出"],
+      "must_not": ["只写方法名不写条件"],
+      "verifier": "V10（该方法节应有带锚点 claim）"
+    },
+    {
+      "role": "result",
+      "zh": "结果",
+      "match": ["results", "experiments", "evaluation", "findings", "analysis",
+                "benchmark", "classification", "结果", "实验", "评估", "分析"],
+      "should_contain": ["指标名", "数值", "对比对象", "评测集/协议"],
+      "must_not": ["只写'效果更好'而不给数值与口径"],
+      "verifier": "V07 数字保真 / V10"
+    },
+    {
+      "role": "discussion",
+      "zh": "讨论",
+      "match": ["discussion", "讨论"],
+      "should_contain": ["结果的含义", "边界与反例"],
+      "must_not": ["与 results 重复"],
+      "verifier": "V03"
+    },
+    {
+      "role": "conclusion",
+      "zh": "结论",
+      "match": ["conclusion", "concluding", "outlook", "结论", "总结"],
+      "should_contain": ["作者自己的总结", "后续方向"],
+      "must_not": ["把笔记作者的推断写成作者结论"],
+      "verifier": "V03"
+    },
+    {
+      "role": "limitation",
+      "zh": "局限",
+      "match": ["limitation", "局限"],
+      "should_contain": ["作者承认的局限"],
+      "must_not": ["替作者编局限"],
+      "verifier": "V08 卡片 limitations"
+    },
+    {
+      "role": "references",
+      "zh": "参考文献",
+      "match": ["references", "bibliography", "works cited", "参考文献"],
+      "should_contain": [],
+      "must_not": ["要求单独成条笔记"],
+      "verifier": "不强制覆盖（V03 排除）"
+    },
+    {
+      "role": "acknowledge",
+      "zh": "致谢",
+      "match": ["acknowledg", "致谢"],
+      "should_contain": [],
+      "must_not": [],
+      "verifier": "不强制覆盖"
+    },
+    {
+      "role": "appendix",
+      "zh": "附录",
+      "match": ["appendix", "supplement", "附录", "补充材料"],
+      "should_contain": ["与正文结论相关的补充细节（如有）"],
+      "must_not": ["把附录当正文结论"],
+      "verifier": "不强制覆盖"
+    },
+    {
+      "role": "other",
+      "zh": "未归类",
+      "match": [],
+      "should_contain": ["按该节实际内容写：目的/要点/claim"],
+      "must_not": ["因为没匹配到角色就跳过这一节"],
+      "verifier": "V03 全覆盖（除参考文献/致谢/附录）"
+    }
+  ],
+  "inheritance_rule": "子章节 role=other 时继承父章节的 role（如 3.2.1 属于 method）；parse_paper.py 的 role_effective 字段已算好",
+  "core_roles": ["abstract", "intro", "method", "result", "discussion", "conclusion"]
+}
