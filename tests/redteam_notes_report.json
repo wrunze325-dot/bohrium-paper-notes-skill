@@ -1,0 +1,112 @@
+{
+ "schema": "paper-notes/redteam/v1",
+ "fixture": "E:\\比赛专用\\work\\p1\\notes.json",
+ "method": "对 notes.json 做「形式合规但内容空心」的篡改（占位符/id 重复/局限为空/卡片自相矛盾/超长引文/锚点集中），看 verify_notes.py 是否拦下；另有 2 条对照：合规笔记须通过、空 purpose 须被抓。",
+ "attacks_total": 6,
+ "attacks_detected": 6,
+ "detection_rate": 1.0,
+ "blind_spots": [],
+ "controls": [
+  {
+   "id": "K01",
+   "category": "valid_notes",
+   "control": "不改任何东西：合规笔记必须通过",
+   "expect_pass": true,
+   "as_expected": true,
+   "status": "pass",
+   "hard_failures": []
+  },
+  {
+   "id": "K02",
+   "category": "known_defect",
+   "control": "purpose 留空是真实缺陷，必须被 V10 抓到（反例对照）",
+   "expect_pass": false,
+   "as_expected": true,
+   "status": "partial",
+   "hard_failures": [
+    "V10"
+   ]
+  }
+ ],
+ "control_false_positives": [],
+ "rows": [
+  {
+   "id": "N01",
+   "category": "placeholder_left",
+   "attack": "模板占位符 <…>/TODO 写进了 purpose 与卡片，说明只是复制模板没填",
+   "expected": "placeholder_check",
+   "detected": true,
+   "verification_status": "fail",
+   "hard": [
+    "V14 没有残留的模板占位符"
+   ],
+   "soft": []
+  },
+  {
+   "id": "N02",
+   "category": "duplicate_claim_id",
+   "attack": "同一章节两条 claim 用同一个 id：下游引用/回指会串",
+   "expected": "claim_id_unique",
+   "detected": true,
+   "verification_status": "fail",
+   "hard": [
+    "V15 claim id 在章节内唯一"
+   ],
+   "soft": []
+  },
+  {
+   "id": "N03",
+   "category": "limitations_empty",
+   "attack": "笔记层局限为空：评审无法判断这份笔记自己知道哪些没做到",
+   "expected": "notes_limitations",
+   "detected": true,
+   "verification_status": "partial",
+   "hard": [
+    "V16 笔记自身局限已记录"
+   ],
+   "soft": []
+  },
+  {
+   "id": "N04",
+   "category": "card_self_conflict",
+   "attack": "同一字段既 reported 又 not_reported：卡片自相矛盾",
+   "expected": "card_conflict",
+   "detected": true,
+   "verification_status": "partial",
+   "hard": [
+    "V17 论文卡片不自相矛盾"
+   ],
+   "soft": []
+  },
+  {
+   "id": "N05",
+   "category": "quote_too_long",
+   "attack": "quote 长到几百字符：既无法逐字核对，也掩盖了真正被引用的那句",
+   "expected": "quote_length",
+   "detected": true,
+   "verification_status": "fail",
+   "hard": [
+    "V06 quote 是锚定段落里的原文子串",
+    "V18 引文长度可核对"
+   ],
+   "soft": []
+  },
+  {
+   "id": "N06",
+   "category": "anchor_concentration",
+   "attack": "所有论断都挂同一个段落：锚点退化成同一个笼统出处",
+   "expected": "anchor_spread",
+   "detected": true,
+   "verification_status": "fail",
+   "hard": [
+    "V06 quote 是锚定段落里的原文子串",
+    "V07 笔记里的数字都能在出处找到"
+   ],
+   "soft": []
+  }
+ ],
+ "limits": [
+  "攻击集由本轮构造，覆盖受想象限制；不能证明无盲点。",
+  "检测到 ≠ 判对级别；级别是否合适仍需人看。"
+ ]
+}

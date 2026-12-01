@@ -473,6 +473,112 @@ def run(work, paper_path=None, notes_path=None, min_kp=10, min_findings=2):
             v13.note(f"未在 contract_notes 中说明的字段（assemble 会走默认映射）: {unknown[:10]}")
     checks.append(v13)
 
+    # ---------- 红队第二轮补的 6 项（形式合规但内容空心的常见形态）----------
+    import re as _re
+    from collections import Counter as _Counter
+    PLACEHOLDER_RE = _re.compile(r"<[^<>]{2,60}>|TODO[:：]?|REPLACE_ME|\bFILL\b|待填写|示例值")
+
+    v14 = Check("V14", "没有残留的模板占位符", "blocking",
+                "purpose/value/definition/quote 等字段里不得出现 <…>、TODO、待填写 等模板痕迹")
+    ph_hits = []
+
+    def _scan(obj, path):
+        if isinstance(obj, str):
+            if PLACEHOLDER_RE.search(obj):
+                ph_hits.append({"path": path, "text": obj[:80]})
+        elif isinstance(obj, dict):
+            for k, v in obj.items():
+                _scan(v, f"{path}.{k}")
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                _scan(v, f"{path}[{i}]")
+
+    _scan(notes.get("section_notes") or [], "section_notes")
+    _scan(notes.get("paper_card") or {}, "paper_card")
+    _scan(notes.get("knowledge_points") or [], "knowledge_points")
+    v14.metric = {"placeholder_hits": len(ph_hits)}
+    if ph_hits:
+        v14.fail(f"{len(ph_hits)} 处模板占位符未替换", [f"{h['path']}: {h['text']}" for h in ph_hits])
+    checks.append(v14)
+
+    v15 = Check("V15", "claim id 在章节内唯一", "blocking",
+                "同一章节内 claim id 不得重复（跨章节同名是允许的写法，只作提示）")
+    ids = {}
+    dup_ids, cross = [], []
+    for sn in notes.get("section_notes") or []:
+        sid = sn.get("sid") or "?"
+        local = set()
+        for c in sn.get("claims") or []:
+            cid = c.get("id")
+            if not cid:
+                continue
+            if cid in local:
+                dup_ids.append({"id": cid, "sid": sid})
+            local.add(cid)
+            if cid in ids:
+                cross.append({"id": cid, "first": ids[cid], "again": sid})
+            else:
+                ids[cid] = sid
+    v15.metric = {"claim_ids": len(ids), "duplicates_local": len(dup_ids),
+                  "same_id_across_sections": len(cross)}
+    if dup_ids:
+        v15.fail(f"{len(dup_ids)} 个 claim id 在同一章节内重复",
+                 [f"{d['sid']}: {d['id']}" for d in dup_ids])
+    if cross:
+        v15.note(f"{len(cross)} 个 id 在不同章节复用（可接受，建议加章节前缀）")
+    checks.append(v15)
+
+    v16 = Check("V16", "笔记自身局限已记录", "major",
+                "limitations_of_notes 至少 1 条：评审需要知道这份笔记自己知道哪些没做到")
+    lim = notes.get("limitations_of_notes") or []
+    v16.metric = {"limits": len(lim)}
+    if not lim:
+        v16.fail("limitations_of_notes 为空")
+    checks.append(v16)
+
+    v17 = Check("V17", "论文卡片不自相矛盾", "major",
+                "同一字段不得既 reported 又出现在 not_reported 里")
+    card0 = notes.get("paper_card") or {}
+    reported_fields = {k for k, v in card0.items()
+                       if isinstance(v, dict) and v.get("status") == "reported"}
+    reported_fields |= {k for k, v in card0.items() if isinstance(v, list) and any(
+        isinstance(x, dict) and x.get("status") == "reported" for x in v)}
+    conflicts = [it.get("field") for it in (card0.get("not_reported") or [])
+                 if isinstance(it, dict) and it.get("field") in reported_fields]
+    v17.metric = {"conflicts": len(conflicts)}
+    if conflicts:
+        v17.fail(f"卡片自相矛盾：{conflicts} 既 reported 又 not_reported")
+    checks.append(v17)
+
+    v18 = Check("V18", "引文长度可核对", "major",
+                "quote 不得 >600 字符：过长的引文无法逐字核对，且掩盖真正被引用的那句")
+    long_q = []
+    for sn in notes.get("section_notes") or []:
+        for c in sn.get("claims") or []:
+            if len(c.get("quote") or "") > 600:
+                long_q.append(f"{c.get('id') or sn.get('sid')}: {len(c.get('quote'))} 字符")
+    v18.metric = {"overlong": len(long_q)}
+    if long_q:
+        v18.fail(f"{len(long_q)} 条 quote 超过 600 字符", long_q)
+    checks.append(v18)
+
+    v19 = Check("V19", "锚点不是集中在一个段落", "minor",
+                "claim 数 ≥8 时，单个段落锚点占比 >60% 会让锚点退化成笼统出处")
+    cnt = _Counter()
+    n_claims = 0
+    for sn in notes.get("section_notes") or []:
+        for c in sn.get("claims") or []:
+            n_claims += 1
+            for a in c.get("anchors") or []:
+                cnt[a] += 1
+    top = cnt.most_common(1)[0] if cnt else (None, 0)
+    share = round(top[1] / n_claims, 4) if n_claims else 0.0
+    v19.metric = {"claims": n_claims, "top_anchor": top[0], "top_share": share}
+    if n_claims >= 8 and share > 0.6:
+        v19.note(f"锚点集中：{top[0]} 被 {top[1]}/{n_claims} 条 claim 引用（占比 {share}）")
+    checks.append(v19)
+
+
     return finish(paper, notes, checks, generated, notes_path, work)
 
 
@@ -496,7 +602,8 @@ def finish(paper, notes, checks, generated, notes_path, work):
     ]
     machine = [
         {"id": c["id"], "name": c["name"], "desc": c["desc"]} for c in cdicts
-        if c["id"] in ("V01", "V02", "V03", "V05", "V06", "V07", "V08", "V09", "V11", "V12")
+        if c["id"] in ("V01", "V02", "V03", "V05", "V06", "V07", "V08", "V09",
+                       "V11", "V12", "V14", "V15", "V16", "V17")
     ]
     verdict = {
         "schema": SCHEMA,
@@ -537,6 +644,10 @@ def advice_for(cdicts):
             "V11": "每条 claim 加 anchors 和合法 type。",
             "V12": "如实写 status/status_reason。",
             "V13": "在 contract_notes 里说明合同字段的来源。",
+            "V14": "删掉模板占位符，填真实内容（占位符说明只复制了模板）。",
+            "V15": "claim id 在同一章节内唯一（建议 C1…Cn 或 章节-序号）。",
+            "V16": "写清这份笔记自身的局限（哪些没读、哪些只能人工确认）。",
+            "V17": "同一字段不要既 reported 又 not_reported。",
         }
         fix.append({"check": c["id"], "fix": tips.get(c["id"], "按检查项修复")})
     return fix

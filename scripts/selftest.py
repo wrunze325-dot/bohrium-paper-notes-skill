@@ -188,6 +188,14 @@ DEFECTS = [
         "anchors", [])),
     ("D8_status_dishonest", "V12", lambda n: (n.__setitem__("section_notes", n["section_notes"][:2]),
                                                 n.__setitem__("status", "success"))),
+    # 红队第二轮补的 4 类：形式合规但内容空心
+    ("D9_placeholder_left", "V14", lambda n: n["section_notes"][0].__setitem__(
+        "purpose", "<复制 case.json 的 case_id>")),
+    ("D10_duplicate_claim_id", "V15", lambda n: n["section_notes"][0]["claims"].append(
+        dict(n["section_notes"][0]["claims"][0])) if n["section_notes"][0]["claims"] else None),
+    ("D11_limitations_empty", "V16", lambda n: n.__setitem__("limitations_of_notes", [])),
+    ("D12_card_self_conflict", "V17", lambda n: n["paper_card"].setdefault("not_reported", []).append(
+        {"field": "data", "why": "与 reported 冲突（自测注入）"})),
 ]
 
 

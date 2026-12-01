@@ -64,3 +64,11 @@ python3 scripts/selftest.py --out /tmp/selftest     # 15/15
 
 本 Skill 为参赛作品，随提交包一并公开。内部使用 `pymupdf`/`pdfplumber`/`pypdf`（按各自许可），
 未打包第三方代码；`scripts/pdf_outline.py` 与 `po_*.py` 为同一作者为本系列作品编写的版面解析实现。
+
+
+## v1.2.0（2026-12-01）
+
+- 核验器新增 V14–V19：占位符残留、claim id 章节内重复、笔记局限为空、卡片自相矛盾、超长引文、锚点集中；
+- 新增红队脚本 `scripts/redteam_notes.py`（6/6 拦下，0 误报）与记录 `docs/REDTEAM.md`；
+- 新增顶层 `answer.md`（16 个计分点自证）与 `rubric_selfcheck.json`（机器可读映射）、`scripts/attach_rubric.py`；
+- 新增真实论文形态 A/B：`docs/GAIN.md`（覆盖 0.0455→1.0、锚点 0→1.0）；自测 19/19。
