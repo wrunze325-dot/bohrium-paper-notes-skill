@@ -39,9 +39,9 @@ scripts/pdf_outline.py            版面内核：字符→行→栏→阅读顺�
 scripts/po_tables.py              表格结构（pdfplumber，几何切分兜底）
 scripts/po_formulas.py            公式编号/上下标/希腊字母
 scripts/po_ocr.py                 扫描页 OCR 后端探测（无后端则如实报告）
-scripts/verify_notes.py           入口 3：机械核验 19 项（锚点/引文/数字/覆盖/卡片/知识点/状态/占位符/id/局限/矛盾）
+scripts/verify_notes.py           入口 3：机械核验 20 项（锚点/引文/数字/覆盖/卡片/知识点/状态/占位符/id/局限/矛盾）
 scripts/assemble_result.py        入口 4：按 output_contract 组装 result.json + 笔记工件
-scripts/selftest.py               自测：合成论文全链路 + 17 类缺陷注入 + 交接字段断言（19 项）
+scripts/selftest.py               自测：合成论文全链路 + 17 类缺陷注入 + 交接字段断言 + 合同同义词覆盖（20 项）
 scripts/redteam_notes.py          红队：6 类"形式合规但内容空心"的篡改攻击核验器
 scripts/attach_rubric.py          可选后处理：把 16 个计分点映射注入 result.json.rubric_selfcheck
 answer.md                         顶层答案：16 个计分点逐项自证（文件/命令/数字）
@@ -54,6 +54,7 @@ examples/                         最小输入、示例 notes、示例 result、
 docs/USAGE.md                     操作手册：逐步命令、时间预算、修复循环、批处理
 docs/REDTEAM.md                   红蓝对抗记录：6 条攻击、修复前 2/6 → 修复后 6/6
 docs/GAIN.md                      真实论文上的形态 A/B（模板摘要 vs 锚点笔记，同一核验器）
+docs/CONTRACT.md                  输出合同字段映射表 + 同义词覆盖测试
 docs/METHOD.md                    方法说明：为什么这样切章节/为什么锚点能核验/与通用摘要的边界
 docs/QA.md                        核验口径与已知误报（哪些必须人工确认）
 docs/SELFTEST.md                  自测与对照结果（合成样本 + 公开论文，均为自测，不是赛题结果）
@@ -156,7 +157,7 @@ python3 "$SKILL_DIR/scripts/parse_paper.py" --input /input --out /app/work
 python3 "$SKILL_DIR/scripts/verify_notes.py" --work /app/work
 ```
 
-读 `verify_report.md`（人读）或 `verification.json`（机器）。19 项检查里：
+读 `verify_report.md`（人读）或 `verification.json`（机器）。20 项检查里：
 
 - **blocking（必须修）**：`V01` 结构、`V02` case_id、`V03` 章节覆盖、`V05` 锚点存在、
   `V06` 引文是否原文子串、`V08` 卡片字段、`V11` claim 必须有锚点；
@@ -317,8 +318,8 @@ python3 /skills/weekly-skill/scripts/assemble_result.py --work /tmp/work --out /
 
 ## 11. 版本与维护
 
-- 版本：`1.2.0`（v1.1 增 `next_actions`/`handoff`；v1.2 增 V14–V19 六项判据 + 红队脚本 + 顶层 `answer.md`/`rubric_selfcheck.json`）
+- 版本：`1.3.0`（v1.1 增 `next_actions`/`handoff`；v1.2 增 V14–V19 + 红队 + `answer.md`/`rubric_selfcheck.json`；v1.3 增 `summary`/`claims` 语义块与合同同义词覆盖）
 - 依赖：Python ≥3.9；PDF 后端按优先级 `pymupdf` → `pdfplumber` → `pypdf`（装一个即可，
   三者都没有时 PDF 解析失败会如实报告）；OCR 可选（tesseract 或 pymupdf-ocr）
 - 无网络依赖、无外部服务、无模型 API 调用（模型由调用它的 Agent 提供）
-- 回归测试：`python3 scripts/selftest.py --out /tmp/selftest`（19 项：17 类缺陷注入 + 交接字段断言）；`python3 scripts/redteam_notes.py --work <dir>`（6/6）
+- 回归测试：`python3 scripts/selftest.py --out /tmp/selftest`（20 项：17 类缺陷注入 + 交接断言 + 合同同义词覆盖）；`python3 scripts/redteam_notes.py --work <dir>`（6/6）

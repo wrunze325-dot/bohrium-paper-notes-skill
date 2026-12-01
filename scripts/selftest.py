@@ -256,6 +256,27 @@ def main(argv=None):
            f"rc={a['rc']} satisfied={asum.get('contract_satisfied')}/{len((res or {}).get('contract_mapping') or {})}")
     record("result_has_case_id", bool(res) and res.get("case_id") == "selftest-001",
            f"case_id={(res or {}).get('case_id')}")
+
+    # 4b) 合同字段同义词：真实案例的 output_contract 字段名可能与我们默认的不同，
+    #     这里用 11 个非常见写法验证「全部能落位」，避免平台案例因字段名不匹配丢分。
+    variant_case = {"case_id": "selftest-001", "language": "en",
+                    "task": "Produce structured notes (variant contract).",
+                    "output_contract": {"fields": ["summary", "claims", "section_summaries",
+                                                   "glossary", "evidence_links", "key_points",
+                                                   "outline", "figures_tables", "handoff",
+                                                   "status", "bibliography"]}}
+    vcase_path = os.path.join(inp, "case_variants.json")
+    N.dump_json(vcase_path, variant_case)
+    av = run([sys.executable, os.path.join(HERE, "assemble_result.py"),
+              "--work", work, "--out", os.path.join(base, "output_variant"),
+              "--case", vcase_path])
+    rv = N.load_json(os.path.join(base, "output_variant", "result.json")) or {}
+    mapping = rv.get("contract_mapping") or {}
+    unsatisfied = [k for k, v in mapping.items() if not v.get("satisfied")]
+    record("contract_synonyms_covered",
+           av["rc"] == 0 and len(mapping) == len(variant_case["output_contract"]["fields"])
+           and not unsatisfied,
+           f"fields={len(mapping)} unsatisfied={unsatisfied}")
     # v1.1：交接字段必须落盘（next_actions / handoff），而不是埋在 uncertainties 里
     h = (res or {}).get("handoff") or {}
     record("result_has_handoff", bool(res) and "next_actions" in res and bool(h) and

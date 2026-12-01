@@ -34,29 +34,43 @@ SCHEMA = "paper-notes/result/v1"
 
 # 合同字段 → 语义来源（按优先级匹配；支持复数/下划线/连字符归一）
 FIELD_MAP = [
-    (r"^(section_?notes?|sections?|chapter_?notes?|notes?|structured_?notes?|summary_?by_?section)$",
+    (r"^(section_?notes?|sections?|chapter_?notes?|notes?|structured_?notes?|"
+     r"summary_?by_?section|section_?summaries?|chapter_?summaries?|per_?section_?summary|"
+     r"notes_?by_?section)$",
      "section_notes", "按论文原章节顺序的章节笔记"),
-    (r"^(paper_?card|card|paper_?summary_?card|metadata|facts?)$",
+    (r"^(paper_?card|card|paper_?summary_?card|metadata|facts?|paper_?profile|"
+     r"profile|card_?fields|paper_?metadata)$",
      "paper_card", "统一字段的论文卡片（问题/数据/方法/发现/局限/前提/贡献）"),
-    (r"^(knowledge_?points?|knowledge|kps?|concepts?|terms?|concept_?list|key_?points?)$",
+    (r"^(knowledge_?points?|knowledge|kps?|concepts?|terms?|concept_?list|key_?points?|"
+     r"knowledge_?items|concepts_?list|terms_?list|entities|glossary|key_?concepts)$",
      "knowledge_points", "可检索知识点清单"),
-    (r"^(anchors?|evidence|sources?|citations?|source_?links?|provenance|locators?)$",
+    (r"^(anchors?|evidence|sources?|citations?|source_?links?|provenance|locators?|"
+     r"evidence_?links|quotes|source_?map|grounding|citations_?map)$",
      "anchors", "锚点索引：每条笔记回到原文的 pid/页码/引文"),
-    (r"^(answer|final_?answer|response|output|content|notes?_?md|note|result_?text)$",
+    (r"^(answer|final_?answer|response|output|content|notes?_?md|note|result_?text|"
+     r"markdown|report|notes_?text)$",
      "answer", "按章节顺序的自洽答案（Markdown）"),
-    (r"^(verification|verify|self_?check|checks|validation)$",
+    (r"^(summary|short_?summary|executive_?summary|abstract|overview)$",
+     "summary", "概要：一句话结论 + 主要发现 + 章节目的清单"),
+    (r"^(claims?|claim_?list|assertions?)$",
+     "claims", "扁平化的可复核论断清单（含章节、锚点、引文）"),
+    (r"^(verification|verify|self_?check|checks|validation|audit)$",
      "verification", "机械核验结果（锚点/引文/数字/覆盖）"),
     (r"^(status|run_?status|outcome)$", "status_block", "运行状态"),
-    (r"^(uncertaint(y|ies)|limits?|caveats?)$", "uncertainties", "不确定性与未报告项"),
-    (r"^(limitations?|limits_?of_?notes)$", "limitations_of_notes", "笔记与论文的局限"),
-    (r"^(outline|structure|toc|section_?map|sections?_?outline|chapter_?map)$",
+    (r"^(uncertaint(y|ies)|limits?|caveats?|unknowns|open_?questions|not_?reported)$",
+     "uncertainties", "不确定性与未报告项"),
+    (r"^(limitations?|limits_?of_?notes|weaknesses|risks)$", "limitations_of_notes",
+     "笔记与论文的局限"),
+    (r"^(outline|structure|toc|section_?map|sections?_?outline|chapter_?map|"
+     r"section_?outline|structure_?map|section_?structure)$",
      "outline", "章节树（sid/标题/角色/页码/段数）"),
-    (r"^(figures?|tables?|equations?|captions?|display_?items?)$", "display_items",
-     "图表公式清单（带锚点）"),
-    (r"^(references?|bibliography)$", "references", "参考文献"),
-    (r"^(handoff|next_?steps?|follow_?up|next_?actions?)$", "handoff", "交接信息（给下一个 agent/人的下一步）"),
-    (r"^(change_?log|changelog|revision_?notes)$", "change_log", "变更记录"),
-    (r"^(case_?id|id)$", "case_id", "输入标识"),
+    (r"^(figures?|tables?|equations?|captions?|display_?items?|figures_?tables|"
+     r"tables_?figures|assets)$", "display_items", "图表公式清单（带锚点）"),
+    (r"^(references?|bibliography|bib|refs|bibliography_?list)$", "references", "参考文献"),
+    (r"^(handoff|next_?steps?|follow_?up|next_?actions?)$", "handoff",
+     "交接信息（给下一个 agent/人的下一步）"),
+    (r"^(change_?log|changelog|revision_?notes|revisions|history)$", "change_log", "变更记录"),
+    (r"^(case_?id|id|input_?id|task_?id)$", "case_id", "输入标识"),
 ]
 RESERVED_KEYS = {"schema", "case_id", "task", "status", "status_reason", "confidence",
                  "sources", "output_contract", "contract_mapping", "verification",
@@ -361,6 +375,23 @@ def main(argv=None):
         "status_block": status_block,
         "next_actions": nxt,
         "handoff": handoff,
+        "claims": [
+            {"claim_id": c.get("id"), "section": sn.get("sid"), "section_title": sn.get("title"),
+             "text": c.get("text"), "type": c.get("type"), "anchors": c.get("anchors") or [],
+             "quote": c.get("quote") or "", "numbers": c.get("numbers") or []}
+            for sn in (notes.get("section_notes") or []) for c in (sn.get("claims") or [])
+        ],
+        "summary": {
+            "one_sentence": (notes.get("doc") or {}).get("one_sentence") or "",
+            "title": (paper or {}).get("meta", {}).get("title"),
+            "main_findings": [x.get("value") for x in
+                              ((notes.get("paper_card") or {}).get("main_findings") or [])
+                              if isinstance(x, dict)],
+            "sections": [{"sid": sn.get("sid"), "title": sn.get("title"),
+                          "purpose": sn.get("purpose")}
+                         for sn in (notes.get("section_notes") or [])],
+            "abstract_anchors": ((paper or {}).get("abstract") or {}).get("pid"),
+        },
         "uncertainties": (notes.get("uncertainties") or []) + [
             {"kind": "parse:" + str(u.get("kind")), "item": "解析", "detail": str(u.get("reason") or u)}
             for u in (paper or {}).get("uncertainties") or []],

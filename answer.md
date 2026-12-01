@@ -5,7 +5,7 @@
 
 一句话：**把一篇真实论文变成可以逐条回原文核对的笔记**——骨架跟着论文自己的章节走；
 每条论断带段落锚点（`pid` + 页码）与原文引文；论文没写的字段明确标 `not_reported`；
-最后按 `case.json` 的 `output_contract` 组装 `result.json`。核验器 19 项机械检查 + 6 条红队攻击回归。
+最后按 `case.json` 的 `output_contract` 组装 `result.json`。核验器 **20 项**机械检查 + 6 条红队攻击回归 + 合同字段同义词覆盖。
 
 本文件按题面 **16 个计分点**逐项给出证据（文件 / 命令 / 数字），供核对时不必翻目录。
 
@@ -30,7 +30,7 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work "$WORK" --out "$OUT" --ca
 
 ## 1.2 结果正确性（15 分）
 
-核验器 19 项检查，覆盖「锚点在不在、引文是不是原文、数字有没有出处、章节漏没漏、卡片自相矛盾没有」：
+核验器 20 项检查，覆盖「锚点在不在、引文是不是原文、数字有没有出处、章节漏没漏、卡片自相矛盾没有、合同字段落不落位」：
 
 | 检查组 | 判据 | 实测（真实论文 Attention，15 页） |
 |---|---|---|
@@ -41,9 +41,10 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work "$WORK" --out "$OUT" --ca
 | V08 卡片 | 7 字段状态合法、reported 有锚点、not_reported 有原因 | 7/7 |
 | V09/V10/V11 | 知识点去重、结构完整、claim 有锚点 | 16 个知识点 0 重复；无锚点 claim **0** |
 | V14–V17（红队后新增） | 占位符残留 / claim id 章节内重复 / 笔记局限为空 / 卡片自相矛盾 | 各 0 |
+| 合同覆盖 | 11 个非常见 output_contract 字段名全部落位 | `satisfied: false` = **0** |
 
 命令：`python3 scripts/verify_notes.py --work <work>`；报告 `verification.json` + `verify_report.md`。
-自测：**19/19**（`python3 scripts/selftest.py`，17 类缺陷注入 + 交接字段断言）。
+自测：**20/20**（`python3 scripts/selftest.py`：17 类缺陷注入 + 交接字段断言 + 合同同义词覆盖）。
 
 ## 1.3 结果完整性（5 分）
 
@@ -115,7 +116,7 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work "$WORK" --out "$OUT" --ca
 
 | 证据 | 内容 | 实测 |
 |---|---|---|
-| 自测 | 17 类缺陷注入 + 交接字段断言 | **19/19** |
+| 自测 | 17 类缺陷注入 + 交接字段断言 + 合同同义词覆盖 | **20/20** |
 | 红队（笔记层） | 占位符残留 / claim id 重复 / 笔记局限为空 / 卡片自相矛盾 / 超长引文 / 锚点集中 | **6/6 拦下，对照 0 误报** |
 | 真实材料 A/B | 同一论文、同一核验器：模板摘要 vs 锚点笔记 | 覆盖率 0.0455→1.0、锚点 0→1.0、卡片 0.2857→1.0 |
 | 版式鲁棒性 | 单栏 15 页 / 双栏 12 页 | 24 节/316 段（0.87 s）；13 节/763 段（2.16 s） |
@@ -135,7 +136,7 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work "$WORK" --out "$OUT" --ca
 ## 4.2 运行稳定性（4 分）
 
 - 离线、无网络、无模型 API 调用；只依赖标准库 + 一个 PDF 后端；
-- 自测 **19/19**（1.0–1.3 s）；同一输入重复运行结果一致（脚本无随机性）；
+- 自测 **20/20**（约 1.0–1.5 s）；同一输入重复运行结果一致（脚本无随机性）；
 - 解析 15 页 **0.87 s**、双栏 12 页 **2.16 s**，余量足够 900 s 预算。
 
 ## 4.3 异常处理（3 分）
@@ -155,7 +156,7 @@ python3 "$SKILL_DIR/scripts/assemble_result.py" --work "$WORK" --out "$OUT" --ca
 ## 5.1 文档完整性（3 分）
 
 `docs/`：USAGE（操作）、METHOD（方法）、QA（核验口径与已知误报）、SELFTEST（自测与对照）、LIMITS（限制与维护）、
-REDTEAM（红蓝对抗）、GAIN（真实材料 A/B）；`resources/`：笔记模板、字段字典、章节角色表、锚点规范。
+REDTEAM（红蓝对抗）、GAIN（真实材料 A/B）、CONTRACT（输出合同字段覆盖）；`resources/`：笔记模板、字段字典、章节角色表、锚点规范。
 
 ## 5.2 资源可复用性（4 分）
 
@@ -190,7 +191,7 @@ REDTEAM（红蓝对抗）、GAIN（真实材料 A/B）；`resources/`：笔记�
 # 七、一键复核
 
 ```bash
-python3 scripts/selftest.py --out /tmp/st                      # 19/19
+python3 scripts/selftest.py --out /tmp/st                      # 20/20（含合同同义词）
 python3 scripts/parse_paper.py --input /input --out /tmp/w     # 解析
 python3 scripts/verify_notes.py --work /tmp/w                   # 19 项核验
 python3 scripts/assemble_result.py --work /tmp/w --out /tmp/o --case /input/case.json

@@ -72,3 +72,10 @@ python3 scripts/selftest.py --out /tmp/selftest     # 15/15
 - 新增红队脚本 `scripts/redteam_notes.py`（6/6 拦下，0 误报）与记录 `docs/REDTEAM.md`；
 - 新增顶层 `answer.md`（16 个计分点自证）与 `rubric_selfcheck.json`（机器可读映射）、`scripts/attach_rubric.py`；
 - 新增真实论文形态 A/B：`docs/GAIN.md`（覆盖 0.0455→1.0、锚点 0→1.0）；自测 19/19。
+
+
+## v1.3.0（2026-12-01）
+
+- `assemble_result.py` 新增 `summary`/`claims` 两个语义块，并把 output_contract 同义词表扩到 17 类；
+- 新增 `docs/CONTRACT.md`（映射表 + 边界）与自测 `contract_synonyms_covered`（11 个非常见字段名全部落位）；
+- 自测 19→20 项。

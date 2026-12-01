@@ -4,7 +4,7 @@
   {
    "test": "parse_runs",
    "ok": true,
-   "detail": "rc=0 summary={'status': 'ok', 'case_id': 'selftest-001', 'title': 'paper', 'pages': 1, 'backend': 'text', 'sections': 7, 'paragraphs': 7, 'figures': 0, 'tables': 0, 'equations': 0, 'references': 0, 'digest_chars': 3006, 'full_chars': 1938, 'core_roles_missing': [], 'uncertainties': 1, 'seconds': 0.02}"
+   "detail": "rc=0 summary={'status': 'ok', 'case_id': 'selftest-001', 'title': 'paper', 'pages': 1, 'backend': 'text', 'sections': 7, 'paragraphs': 7, 'figures': 0, 'tables': 0, 'equations': 0, 'references': 0, 'digest_chars': 3006, 'full_chars': 1938, 'core_roles_missing': [], 'uncertainties': 1, 'seconds': 0.01}"
   },
   {
    "test": "good_notes_pass",
@@ -20,6 +20,11 @@
    "test": "result_has_case_id",
    "ok": true,
    "detail": "case_id=selftest-001"
+  },
+  {
+   "test": "contract_synonyms_covered",
+   "ok": true,
+   "detail": "fields=11 unsatisfied=[]"
   },
   {
    "test": "result_has_handoff",
@@ -97,8 +102,8 @@
    "detail": "handoff_status=blocked next_actions=3"
   }
  ],
- "passed": 19,
- "total": 19,
+ "passed": 20,
+ "total": 20,
  "ok": true,
  "note": "自测使用合成论文与自动生成的合规笔记，不代表任何真实评测案例的结果"
 }
